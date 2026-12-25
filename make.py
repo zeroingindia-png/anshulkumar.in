@@ -1,5 +1,13 @@
 """Writes index.html (in), out/index.html (the way out, where anshulz.com leads) and plain/index.html. Run: python3 make.py"""
 import json, html, re
+import datetime
+TODAY = datetime.date.today().isoformat()
+# who he is, said once and pointed at from every page; only things with a public page or a document behind them
+PERSON = {"@type": "Person", "@id": "https://anshulkumar.in/#me", "name": "Anshul Kumar", "url": "https://anshulkumar.in/", "image": "https://anshulkumar.in/img/me.webp", "jobTitle": ["Architect", "Founder"], "description": "Architect in New Delhi and founder of Zeroing, Boot, The Other Details, Independent Society and Indso.",
+  "alumniOf": {"@type": "CollegeOrUniversity", "name": "School of Planning and Architecture, New Delhi", "sameAs": "https://en.wikipedia.org/wiki/School_of_Planning_and_Architecture,_Delhi"}, "address": {"@type": "PostalAddress", "addressLocality": "New Delhi", "addressCountry": "IN"},
+  "knowsAbout": ["Architecture", "Indian crafts", "Handloom", "Product labelling", "Documentary interviews", "Photography"], "sameAs": ["https://anshulz.com/", "https://www.instagram.com/anzhuls/"],
+  "founder": None, "worksFor": [{"@type": "Organization", "name": "Zeroing", "url": "https://zeroingnow.com/", "founder": {"@id": "https://anshulkumar.in/#me"}}, {"@type": "Organization", "name": "The Other Details", "url": "https://theotherdetails.com/", "founder": {"@id": "https://anshulkumar.in/#me"}}, {"@type": "Organization", "name": "Indso", "url": "https://indso.in/"}]}
+PERSON.pop("founder")
 N = len(set(json.load(open("img/face.json"))["m"])); E = html.escape
 TOD, Z, BOOT, IS, IND = "https://theotherdetails.com/", "https://zeroingnow.com/", "https://zeroingnow.com/boot/", "https://zeroingnow.com/independent-society.html", "https://indso.in/"
 IN = [(-1, None, "Cut from my own pictures. Scroll in.", None),
@@ -36,9 +44,9 @@ def cap(u, h, p, a, extra=""):
     return f'<div class="cap{" f" if u >= 0 and u == int(u) else ""}" data-u="{u}"{extra} inert>' + (f"<b>{E(h, False)}</b>" if h else "") + (f"<p>{E(p, False)}</p>" if p else "") + (f'<a href="{a[1]}"{"" if a[1].startswith(("mailto", "https://anshul")) else " rel=noopener"}>{a[0]}</a>' if a else "") + "</div>"
 def page(way, own=False):          # own: the copy that lives at the front of anshulz.com
     o = way == "out"; b = "" if own or not o else "../"; L = OUT if o else IN; url = "https://anshulz.com/" if o else "https://anshulkumar.in/"
-    title = "The way out · Anshul Kumar" if o else "Anshul Kumar. Don't stop scrolling."
+    title = "Anshul Kumar · The way out" if o else "Anshul Kumar, architect and founder, New Delhi"
     desc = "The same face, backwards. Start inside one photograph and step back until you see who took it." if o else f"A face made of {N} photographs. Go into one of them. Then keep going. Anshul Kumar, architect and founder, New Delhi."
-    ld = "" if o else '<script type="application/ld+json">' + json.dumps({"@context": "https://schema.org", "@type": "ProfilePage", "mainEntity": {"@type": "Person", "name": "Anshul Kumar", "url": "https://anshulkumar.in/", "image": "https://anshulkumar.in/img/me.webp", "jobTitle": "Architect and founder", "alumniOf": "School of Planning and Architecture, New Delhi", "sameAs": ["https://anshulz.com/"], "worksFor": [{"@type": "Organization", "name": "Zeroing", "url": Z}, {"@type": "Organization", "name": "Indso", "url": IND}]}}) + "</script>"
+    ld = '<script type="application/ld+json">' + json.dumps({"@context": "https://schema.org", "@type": "ProfilePage", "url": url, "dateModified": TODAY, "mainEntity": PERSON if not o else {"@type": "Person", "@id": "https://anshulkumar.in/#me", "name": "Anshul Kumar", "url": "https://anshulkumar.in/"}}, ensure_ascii=False) + "</script>"
     other = '<a href="https://anshulkumar.in/">The way in</a>' if o else '<a href="https://anshulz.com/">The way out</a>'
     return f"""<!doctype html>
 <html lang="en" data-way="{way}"{DR if own else ""}><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover"><title>{title}</title><meta name="description" content="{desc}"><link rel="canonical" href="{url}"><meta name="theme-color" content="#e9dfcc">
@@ -58,4 +66,8 @@ four = lambda s: re.sub(r'(href="|src="|url\()(img/|fonts/|favicon|icon-|apple-|
 open("404.html", "w").write(four(page("in")))
 if os.path.isdir("../anshulz.com"): open("../anshulz.com/index.html", "w").write(page("out", True)); open("../anshulz.com/404.html", "w").write(four(page("out", True)))
 import plain
-open("plain/index.html", "w").write(plain.html("https://anshulkumar.in/", ("The way out", "https://anshulz.com/"), "https://anshulkumar.in/plain/")); print(N)
+IMG = [("me", "img/me.webp")] + [(k, f"img/p/{k}.webp") for k in ("machine", "karnal", "bottle", "prayagraj", "florence", "built", "building", "sketch", "table")]
+def smap(host, L): return '<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9" xmlns:image="http://www.google.com/schemas/sitemap-image/1.1">' + "".join(f"<url><loc>https://{host}/{u}</loc><lastmod>{TODAY}</lastmod>" + "".join(f"<image:image><image:loc>https://{host}/{i}</image:loc></image:image>" for i in I) + "</url>" for u, I in L) + "</urlset>\n"
+open("sitemap.xml", "w").write(smap("anshulkumar.in", [("", ["img/share.jpg", "img/me.webp"]), ("plain/", [i for _, i in IMG[1:]])]))
+if os.path.isdir("../anshulz.com"): open("../anshulz.com/sitemap.xml", "w").write(smap("anshulz.com", [("", ["img/share.jpg"])]))
+open("plain/index.html", "w").write(plain.html(PERSON, TODAY, "https://anshulkumar.in/", ("The way out", "https://anshulz.com/"), "https://anshulkumar.in/plain/")); print(N)
