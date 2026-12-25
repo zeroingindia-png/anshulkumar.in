@@ -5,7 +5,7 @@ TODAY = datetime.date.today().isoformat()
 # who he is, said once and pointed at from every page; only things with a public page or a document behind them
 PERSON = {"@type": "Person", "@id": "https://anshulkumar.in/#me", "name": "Anshul Kumar", "url": "https://anshulkumar.in/", "image": "https://anshulkumar.in/img/me.webp", "jobTitle": ["Architect", "Founder"], "description": "Architect in New Delhi and founder of Zeroing, Boot, The Other Details, Independent Society and Indso.",
   "alumniOf": {"@type": "CollegeOrUniversity", "name": "School of Planning and Architecture, New Delhi", "sameAs": "https://en.wikipedia.org/wiki/School_of_Planning_and_Architecture,_Delhi"}, "address": {"@type": "PostalAddress", "addressLocality": "New Delhi", "addressCountry": "IN"},
-  "knowsAbout": ["Architecture", "Indian crafts", "Handloom", "Product labelling", "Documentary interviews", "Photography"], "sameAs": ["https://anshulz.com/", "https://www.instagram.com/anzhuls/"],
+  "knowsAbout": ["Architecture", "Indian crafts", "Handloom", "Product labelling", "Documentary interviews", "Photography"], "sameAs": ["https://www.linkedin.com/in/anshul-k-66406879/", "https://anshulz.com/", "https://www.instagram.com/anzhuls/"],
   "founder": None, "worksFor": [{"@type": "Organization", "name": "Zeroing", "url": "https://zeroingnow.com/", "founder": {"@id": "https://anshulkumar.in/#me"}}, {"@type": "Organization", "name": "The Other Details", "url": "https://theotherdetails.com/", "founder": {"@id": "https://anshulkumar.in/#me"}}, {"@type": "Organization", "name": "Indso", "url": "https://indso.in/"}]}
 PERSON.pop("founder")
 N = len(set(json.load(open("img/face.json"))["m"])); E = html.escape
