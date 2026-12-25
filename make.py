@@ -44,33 +44,42 @@ canvas{position:fixed;inset:0;width:100%%;height:100%%;opacity:0;transition:opac
 DR = ' data-root="./"'
 def cap(u, h, p, a, extra=""):
     return f'<div class="cap{" f" if u >= 0 and u == int(u) else ""}" data-u="{u}"{extra} inert>' + (f"<b>{E(h, False)}</b>" if h else "") + (f"<p>{E(p, False)}</p>" if p else "") + (f'<a href="{a[1]}"{"" if a[1].startswith(("mailto", "https://anshul")) else " rel=noopener"}>{a[0]}</a>' if a else "") + "</div>"
-def page(way, own=False):          # own: the copy that lives at the front of anshulz.com
-    o = way == "out"; b = "" if own or not o else "../"; L = OUT if o else IN; url = "https://anshulz.com/" if o else "https://anshulkumar.in/"
+def page(way, own=False):          # own: the copy on anshulz.com. Way out at its front, way in at /in/, its own plain page. Nothing there leaves for anshulkumar.in
+    o = way == "out"; b = "" if own == o else "../"; L = OUT if o else IN; url = "https://anshulz.com/" if o else "https://anshulkumar.in/"
     title = "Anshul Kumar · The way out" if o else "Anshul Kumar, architect and founder, New Delhi"
     desc = "The same face, backwards. Start inside one photograph and step back until you see who took it." if o else f"A face made of {N} photographs. Go into one of them. Then keep going. Anshul Kumar, architect and founder, New Delhi."
     ld = '<script type="application/ld+json">' + json.dumps({"@context": "https://schema.org", "@type": "ProfilePage", "url": url, "dateModified": TODAY, "mainEntity": PERSON if not o else {"@type": "Person", "@id": "https://anshulkumar.in/#me", "name": "Anshul Kumar", "url": "https://anshulkumar.in/"}}, ensure_ascii=False) + "</script>"
-    other = '<a href="https://anshulkumar.in/">The way in</a>' if o else '<a href="https://anshulz.com/">The way out</a>'
+    if own: L = [(u, h, p, ("Go back in", "in/")) if a and a[0] == "Go back in" else (u, h, p, a) for u, h, p, a in L]
+    other = (f'<a href="{"in/" if own else "https://anshulkumar.in/"}">The way in</a>') if o else f'<a href="{"../" if own else "https://anshulz.com/"}">The way out</a>'
     return f"""<!doctype html>
-<html lang="en" data-way="{way}"{DR if own else ""}><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover"><title>{title}</title><meta name="description" content="{desc}"><link rel="canonical" href="{url}"><meta name="theme-color" content="#e9dfcc">
-<meta property="og:type" content="profile"><meta property="og:url" content="{url}"><meta property="og:title" content="{title}"><meta property="og:description" content="{desc}"><meta property="og:image" content="https://anshulkumar.in/img/share.jpg"><meta name="twitter:card" content="summary_large_image">
+<html lang="en" data-way="{way}"{(DR if o else DR.replace("./", "../")) if own else ""}><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover"><title>{title}</title><meta name="description" content="{desc}"><link rel="canonical" href="{url}"><meta name="theme-color" content="#e9dfcc">
+<meta property="og:type" content="profile"><meta property="og:url" content="{url}"><meta property="og:title" content="{title}"><meta property="og:description" content="{desc}"><meta property="og:image" content="{url}img/share.jpg"><meta name="twitter:card" content="summary_large_image">
 <link rel="icon" href="{b}favicon.ico" sizes="48x48"><link rel="icon" type="image/png" sizes="192x192" href="{b}icon-192.png"><link rel="apple-touch-icon" href="{b}apple-touch-icon.png"><link rel="preload" as="image" href="{b}img/me.webp"><link rel="preload" as="image" href="{b}img/atlas.webp"><style>{CSS % (b, b, b, b)}</style>{ld}</head>
 <body class="{"" if o else "t"}"><canvas aria-hidden="true"></canvas><div class="sh"></div><main><h1>Anshul Kumar</h1><div id="caps">{"".join(cap(*x) for x in L)}</div>
 <div class="cap" id="mine" style="pointer-events:none"><b></b><p>You picked this one. Keep going.</p></div></main>
 <div id="chalk" role="group" aria-label="Blackboard"><button type="button" data-c="0" aria-pressed="true" aria-label="White chalk" style="--c:#f4f1e6"></button><button type="button" data-c="1" aria-pressed="false" aria-label="Yellow chalk" style="--c:#f3c14b"></button><button type="button" data-c="2" aria-pressed="false" aria-label="Pink chalk" style="--c:#ef8f86"></button><button type="button" data-c="3" aria-pressed="false" aria-label="Green chalk" style="--c:#8fd3c8"></button><button type="button" data-c="-1" aria-pressed="false" class="du">Duster</button><button type="button" id="wipe">Wipe</button><button type="button" id="prob">Try the hard sum</button><button type="button" id="save">Save picture</button></div>
-<nav id="tt" aria-label="What I make" hidden>{"".join(f'<a href="{u}"><span>{n}</span> <span>{d}</span></a>' for n, d, u in TT)}<a href="{"https://anshulkumar.in/" if own else b}plain/"><span>And me</span> <span>the short version</span></a></nav>
+<nav id="tt" aria-label="What I make" hidden>{"".join(f'<a href="{u}"><span>{n}</span> <span>{d}</span></a>' for n, d, u in TT)}<a href="{b}plain/"><span>And me</span> <span>the short version</span></a></nav>
 <dialog id="shot" aria-label="Your board"><img alt="Your board and the table, as a picture"><p>Hold the picture to save it.</p><div><button type="button" id="send">Send</button><a id="down" download="my-board.jpg">Download</a><button type="button" id="shut">Close</button></div></dialog>
-<div class="hud"><span id="deep"></span><button id="snd" type="button" aria-pressed="false">Sound</button>{other}<a href="{"https://anshulkumar.in/" if own else b}plain/">Plain page</a></div>
+<div class="hud"><span id="deep"></span><button id="snd" type="button" aria-pressed="false">Sound</button>{other}<a href="{b}plain/">Plain page</a></div>
 <noscript><style>html,body{{overflow:auto;background:#1b1511}}.cap{{position:static;opacity:1;margin:60px 24px}}</style></noscript><script src="{b}go.js"></script></body></html>
 """
 import os
 os.makedirs("out", exist_ok=True); os.makedirs("plain", exist_ok=True)
 open("index.html", "w").write(page("in")); open("out/index.html", "w").write(page("out"))
-four = lambda s: re.sub(r'(href="|src="|url\()(img/|fonts/|favicon|icon-|apple-|go\.js|plain/)', r"\1/\2", s).replace(DR, "").replace('<html lang="en"', '<html lang="en" data-root="/"').replace('<link rel="canonical"', '<meta name="robots" content="noindex"><link rel="canonical"')
+four = lambda s: re.sub(r'(href="|src="|url\()(img/|fonts/|favicon|icon-|apple-|go\.js|plain/|in/)', r"\1/\2", s).replace(DR, "").replace('<html lang="en"', '<html lang="en" data-root="/"').replace('<link rel="canonical"', '<meta name="robots" content="noindex"><link rel="canonical"')
 open("404.html", "w").write(four(page("in")))
-if os.path.isdir("../anshulz.com"): open("../anshulz.com/index.html", "w").write(page("out", True)); open("../anshulz.com/404.html", "w").write(four(page("out", True)))
+Z2 = "../anshulz.com/"
+if os.path.isdir(Z2):              # everything the second site needs is copied each time, so its buttons and its code never drift apart
+    import shutil
+    for d in ("img", "fonts"): shutil.copytree(d, Z2 + d, dirs_exist_ok=True)
+    shutil.copy("go.js", Z2 + "go.js")
+    for d in ("in", "plain"): os.makedirs(Z2 + d, exist_ok=True)
+    open(Z2 + "index.html", "w").write(page("out", True)); open(Z2 + "in/index.html", "w").write(page("in", True)); open(Z2 + "404.html", "w").write(four(page("out", True)))
 import plain
 IMG = [("me", "img/me.webp")] + [(k, f"img/p/{k}.webp") for k in ("machine", "karnal", "bottle", "prayagraj", "florence", "built", "building", "sketch", "table")]
 def smap(host, L): return '<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9" xmlns:image="http://www.google.com/schemas/sitemap-image/1.1">' + "".join(f"<url><loc>https://{host}/{u}</loc><lastmod>{TODAY}</lastmod>" + "".join(f"<image:image><image:loc>https://{host}/{i}</image:loc></image:image>" for i in I) + "</url>" for u, I in L) + "</urlset>\n"
 open("sitemap.xml", "w").write(smap("anshulkumar.in", [("", ["img/share.jpg", "img/me.webp"]), ("plain/", [i for _, i in IMG[1:]])]))
 if os.path.isdir("../anshulz.com"): open("../anshulz.com/sitemap.xml", "w").write(smap("anshulz.com", [("", ["img/share.jpg"])]))
-open("plain/index.html", "w").write(plain.html(PERSON, TODAY, "https://anshulkumar.in/", ("The way out", "https://anshulz.com/"), "https://anshulkumar.in/plain/")); print(N)
+open("plain/index.html", "w").write(plain.html(PERSON, TODAY, "https://anshulkumar.in/", ("The way out", "https://anshulz.com/"), "https://anshulkumar.in/plain/"))
+if os.path.isdir(Z2): open(Z2 + "plain/index.html", "w").write(plain.html(PERSON, TODAY, "https://anshulz.com/", ("The way in", "../in/"), "https://anshulkumar.in/plain/"))
+print(N)
