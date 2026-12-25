@@ -43,7 +43,7 @@ def page(way, own=False):          # own: the copy that lives at the front of an
     return f"""<!doctype html>
 <html lang="en" data-way="{way}"{DR if own else ""}><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover"><title>{title}</title><meta name="description" content="{desc}"><link rel="canonical" href="{url}"><meta name="theme-color" content="#e9dfcc">
 <meta property="og:type" content="profile"><meta property="og:url" content="{url}"><meta property="og:title" content="{title}"><meta property="og:description" content="{desc}"><meta property="og:image" content="https://anshulkumar.in/img/share.jpg"><meta name="twitter:card" content="summary_large_image">
-<link rel="icon" href="{b}favicon.svg"><link rel="preload" as="image" href="{b}img/me.webp"><link rel="preload" as="image" href="{b}img/atlas.webp"><style>{CSS % (b, b, b, b)}</style>{ld}</head>
+<link rel="icon" href="{b}favicon.ico" sizes="48x48"><link rel="icon" type="image/png" sizes="192x192" href="{b}icon-192.png"><link rel="apple-touch-icon" href="{b}apple-touch-icon.png"><link rel="preload" as="image" href="{b}img/me.webp"><link rel="preload" as="image" href="{b}img/atlas.webp"><style>{CSS % (b, b, b, b)}</style>{ld}</head>
 <body class="{"" if o else "t"}"><canvas aria-hidden="true"></canvas><div class="sh"></div><main><h1>Anshul Kumar</h1><div id="caps">{"".join(cap(*x) for x in L)}</div>
 <div class="cap" id="mine" style="pointer-events:none"><b></b><p>You picked this one. Keep going.</p></div></main>
 <div id="chalk" role="group" aria-label="Blackboard"><button type="button" data-c="0" aria-pressed="true" aria-label="White chalk" style="--c:#f4f1e6"></button><button type="button" data-c="1" aria-pressed="false" aria-label="Yellow chalk" style="--c:#f3c14b"></button><button type="button" data-c="2" aria-pressed="false" aria-label="Pink chalk" style="--c:#ef8f86"></button><button type="button" data-c="3" aria-pressed="false" aria-label="Green chalk" style="--c:#8fd3c8"></button><button type="button" data-c="-1" aria-pressed="false" class="du">Duster</button><button type="button" id="wipe">Wipe</button><button type="button" id="save">Save picture</button></div>
@@ -54,7 +54,7 @@ def page(way, own=False):          # own: the copy that lives at the front of an
 import os
 os.makedirs("out", exist_ok=True); os.makedirs("plain", exist_ok=True)
 open("index.html", "w").write(page("in")); open("out/index.html", "w").write(page("out"))
-four = lambda s: re.sub(r'(href="|src="|url\()(img/|fonts/|favicon|go\.js|plain/)', r"\1/\2", s).replace(DR, "").replace('<html lang="en"', '<html lang="en" data-root="/"').replace('<link rel="canonical"', '<meta name="robots" content="noindex"><link rel="canonical"')
+four = lambda s: re.sub(r'(href="|src="|url\()(img/|fonts/|favicon|icon-|apple-|go\.js|plain/)', r"\1/\2", s).replace(DR, "").replace('<html lang="en"', '<html lang="en" data-root="/"').replace('<link rel="canonical"', '<meta name="robots" content="noindex"><link rel="canonical"')
 open("404.html", "w").write(four(page("in")))
 if os.path.isdir("../anshulz.com"): open("../anshulz.com/index.html", "w").write(page("out", True)); open("../anshulz.com/404.html", "w").write(four(page("out", True)))
 import plain
