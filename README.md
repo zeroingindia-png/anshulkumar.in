@@ -1,3 +1,6 @@
 # anshulkumar.in
-`/` goes in, `/out/` comes back out (anshulz.com leads there), `/plain/` is the ordinary page.
-Words and page heads: `make.py` (run it after a change). Everything that moves: `go.js`. Photographs by Anshul Kumar; please don't reuse them.
+Anshul Kumar's own site: a ring of light made of 857 photographs he took, one stop for each thing he makes.
+
+`make.py` writes every page for both sites, `halo.js` moves the light, `plain.py` is the About page, `pictures.py` cuts the pictures. Run `python3 make.py` after a change.
+
+Photographs by Anshul Kumar. Please don't reuse them.
